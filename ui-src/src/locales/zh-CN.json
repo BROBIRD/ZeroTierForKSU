@@ -160,5 +160,26 @@
 		"deleteMessage": "确定要删除 Planet \"{name}\" 吗?此操作不可撤销。",
 		"deleteSuccess": "删除成功",
 		"deleteFailed": "删除失败"
+	},
+	"identity": {
+		"manage": "节点身份备份",
+		"statusTitle": "当前节点地址",
+		"statusDesc": "备份身份文件,重装后免重复认证",
+		"hintTitle": "使用说明",
+		"hint": "identity.secret 决定 10 位节点地址。重装模块或迁移设备前先导出,之后在设置页导入:已加入的网络保持授权状态,无需逐个重新认证。导入后服务会自动重启,当前文件自动保留带时间戳的备份。",
+		"noFiles": "暂未发现身份文件",
+		"notFound": "尚未生成",
+		"view": "查看",
+		"importButton": "导入",
+		"importTitle": "导入 {name}",
+		"importDesc": "在下方粘贴身份文件的内容。",
+		"contentPlaceholder": "在此粘贴身份文件的内容",
+		"contentRequired": "请填写文件内容",
+		"warnTitle": "覆盖节点身份",
+		"warnMessage": "导入新的 identity.secret 将改变本设备的节点地址并替换当前身份。当前文件会保留备份。确定继续吗?",
+		"imported": "导入成功,服务已重启",
+		"loadFailed": "加载身份文件失败",
+		"showFailed": "读取身份文件失败",
+		"importFailed": "导入失败"
 	}
 }

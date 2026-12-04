@@ -48,6 +48,12 @@
 ###       name         value:[ planet_name ] (without ".planet" extension)
 ###       data         value:[ base64 encoded planet content ] (required by add/edit)
 ###       dst          value:[ new_planet_name ] (required by copy)
+###     identity                                    -- Import/Export node identity files, so the same device
+###                                                    keeps its node address and network authorizations
+###                                                    without re-authentication after a reinstall
+###       action       value:[ list | show | import ]
+###       name         value:[ identity.public | identity.secret | authtoken.secret ]
+###       data         value:[ base64 encoded file content ] (required by import)
 ###
 ### Example:
 ###   help
@@ -97,6 +103,11 @@
 ###     sh api.sh planet delete myPlanet
 ###     sh api.sh planet apply myPlanet
 ###     sh api.sh planet restore
+###
+###   identity
+###     sh api.sh identity list
+###     sh api.sh identity show identity.secret
+###     sh api.sh identity import identity.secret <base64 of identity file>
 ###
 
 MODDIR=${0%/*}
@@ -491,6 +502,90 @@ planet_restore() {
   planet_restart_if_running
   echo "done"
 }
+# =========================== node identity (import/export) ===========================
+# identity.secret carries the node identity: keeping it across reinstalls keeps the
+# same node address, so already-authorized networks keep working without re-auth.
+
+IDENTITY_FILES="identity.public identity.secret authtoken.secret"
+
+check_identity_name() {
+  case "$1" in
+    identity.public|identity.secret|authtoken.secret) return 0 ;;
+    *)
+      {
+        echo "Invalid identity file: '$1'. Use one of: $IDENTITY_FILES" 1>&2
+        exit 1
+      }
+      ;;
+  esac
+}
+
+identity_node_address() {
+  zpid=$(pgrep -f "zerotier-one")
+  if [ -z "$zpid" ]; then
+    echo ''
+    return
+  fi
+  sh ${MODDIR}/zerotier-cli status 2>/dev/null | $busybox awk '{print $3; exit}'
+}
+
+identity_list() {
+  addr=$(identity_node_address)
+  printf '{"address":"%s","files":[' "$addr"
+  first=1
+  for f in ${IDENTITY_FILES}; do
+    p="${ZTPATH}/${f}"
+    [ $first -eq 0 ] && printf ','
+    if [ -f "$p" ]; then
+      size=$($busybox stat -c %s "$p" 2>/dev/null)
+      mtime=$($busybox stat -c %Y "$p" 2>/dev/null)
+      printf '{"name":"%s","exists":true,"size":%s,"mtime":%s}' "$f" "${size:-0}" "${mtime:-0}"
+    else
+      printf '{"name":"%s","exists":false,"size":0,"mtime":0}' "$f"
+    fi
+    first=0
+  done
+  printf ']}'
+}
+
+identity_show() {
+  check_identity_name "$1"
+  src=${ZTPATH}/$1
+  if [ ! -f "$src" ]; then
+    echo "identity file not found: $1" 1>&2
+    exit 1
+  fi
+  $busybox base64 "$src"
+}
+
+identity_import() {
+  check_identity_name "$1"
+  if [ -z "$2" ]; then
+    echo "identity data (base64) is required" 1>&2
+    exit 1
+  fi
+  dst=${ZTPATH}/$1
+  mkdir -p "${ZTPATH}"
+  # keep a timestamped backup of the current file before overwriting
+  if [ -f "$dst" ]; then
+    cp "$dst" "${dst}.bak.$(date +%Y%m%d%H%M%S)"
+  fi
+  printf '%s' "$2" | $busybox base64 -d >"${dst}.tmp" 2>/dev/null
+  if [ ! -s "${dst}.tmp" ]; then
+    rm -f "${dst}.tmp"
+    echo "empty or invalid identity data" 1>&2
+    exit 1
+  fi
+  mv -f "${dst}.tmp" "$dst"
+  # secrets must stay private; the public half is world-readable
+  case "$1" in
+    identity.public) chmod 644 "$dst" ;;
+    *) chmod 600 "$dst" ;;
+  esac
+  # identity is only read at daemon startup
+  planet_restart_if_running
+  echo "done"
+}
 # =========================== main ===========================
 case $1 in
 local)
@@ -682,6 +777,27 @@ planet)
     ;;
   *)
     echo "Usage: api.sh planet [list|show|add|edit|copy|delete|apply|restore] ..." 1>&2
+    exit 1
+    ;;
+  esac
+  ;;
+identity)
+  shift
+  action=$1
+  name=$2
+  data=$3
+  case $action in
+  list)
+    identity_list
+    ;;
+  show)
+    identity_show "$name"
+    ;;
+  import)
+    identity_import "$name" "$data"
+    ;;
+  *)
+    echo "Usage: api.sh identity [list|show|import] ..." 1>&2
     exit 1
     ;;
   esac

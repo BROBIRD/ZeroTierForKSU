@@ -78,6 +78,16 @@ Magisk需要搭配[5ec1cff/KsuWebUIStandalone](https://github.com/5ec1cff/KsuWeb
 
   也可以手动替换 `/data/adb/zerotier/planet` 为自己的 planet 文件后重启服务
 
+### 节点身份备份说明
+
+  使用 WebUI 「设置 → 节点身份备份」可以导出/导入 `identity.public`、`identity.secret`、`authtoken.secret`:
+
+  `identity.secret` 决定 10 位节点地址。重装模块或迁移设备前先导出，之后导入即可恢复原节点身份——已加入的网络保持授权状态，无需逐个重新认证
+
+  导入时当前文件会自动保留带时间戳的备份(如 `identity.secret.bak.20260101120000`)，导入 `identity.secret` 会二次确认并自动重启服务
+
+  也可以直接备份/恢复 `/data/adb/zerotier/` 下的身份文件(注意 `identity.secret` 权限应为 600)
+
 ### 执行脚本说明
 
 ### **执行所有脚本都需要带全路径/Executing all scripts requires a full path**

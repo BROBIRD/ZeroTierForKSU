@@ -217,6 +217,44 @@
       "deleteFailed": "Failed to delete planet: {error}"
     }
   },
+  "identity": {
+    "sectionTitle": "Node Identity",
+    "manage": "Node Identity Backup",
+    "manageDesc": "Export or import identity files to keep network authorizations across reinstalls",
+    "title": "Node Identity",
+    "view": "View",
+    "notFound": "File not created yet",
+    "badge": {
+      "identity": "Node identity (address + network authorizations)",
+      "authtoken": "Local API token",
+      "public": "Public half of the node identity"
+    },
+    "status": {
+      "title": "Node Identity",
+      "desc": "Back up these files to migrate or restore the node without re-authorization",
+      "nodeId": "Current Node ID",
+      "hint": "identity.secret determines the 10-character node address. Export it before reinstalling or moving to another device, then import it here afterwards: joined networks stay authorized, no per-network re-authentication needed. The service restarts automatically after an import."
+    },
+    "import": {
+      "button": "Import",
+      "title": "Import {name}",
+      "desc": "Paste the content of the identity file below. A timestamped backup of the current file is kept automatically.",
+      "content": "File Content",
+      "contentPlaceholder": "Paste the content of the identity file here",
+      "warnTitle": "Overwrite Node Identity",
+      "warnMessage": "Importing a new identity.secret changes this device's node address and replaces the current identity. A backup of the current file is kept. Continue?",
+      "confirm": "Import"
+    },
+    "toasts": {
+      "loadFailed": "Failed to load identity files: {error}",
+      "showFailed": "Failed to read identity file: {error}",
+      "contentRequired": "File content is required",
+      "imported": "{name} imported (service restarted)",
+      "importFailed": "Failed to import: {error}",
+      "copied": "{name} copied to clipboard",
+      "copyFailed": "Failed to copy to clipboard"
+    }
+  },
   "peers": {
     "title": "Network Peers",
     "loading": "Loading peers...",

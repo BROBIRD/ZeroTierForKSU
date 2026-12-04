@@ -34,6 +34,11 @@ on:
         required: false
         type: string
         default: ""
+      sso:
+        description: "Build arm64 SSO (zeroidc) variants"
+        required: false
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -93,7 +98,7 @@ jobs:
     uses: ./.github/workflows/build-gcc.yml
     with:
       zt_version: ${{ needs.prepare.outputs.version }}
-      sso: false
+      sso: ${{ inputs.sso == true }}
     needs: [prepare]
 
   ndk:
@@ -102,7 +107,7 @@ jobs:
     uses: ./.github/workflows/build-ndk.yml
     with:
       zt_version: ${{ needs.prepare.outputs.version }}
-      sso: false
+      sso: ${{ inputs.sso == true }}
     needs: [prepare]
 
   package:
@@ -114,7 +119,7 @@ jobs:
       zt_version: ${{ needs.prepare.outputs.version }}
       module_version: ${{ needs.prepare.outputs.module_version }}
       ui_path: ${{ inputs.ui_path || 'ui-new' }}
-      sso: false
+      sso: ${{ inputs.sso == true }}
       release: ${{ inputs.manual_release == true }}
       release_tag: ${{ needs.prepare.outputs.module_version }}
       release_name: ZeroTierForKSU-dev-${{ needs.prepare.outputs.module_version }}

@@ -66,6 +66,19 @@ export class KsuApiMock {
           }));
         } else if (cmd.includes('zerotier.sh switch')) {
           resolve("Switched channel");
+        } else if (cmd.includes('api.sh identity list')) {
+          const files = ['identity.public', 'identity.secret', 'authtoken.secret'].map((name) => ({
+            name,
+            exists: true,
+            size: 120,
+            mtime: Math.floor(Date.now() / 1000),
+          }));
+          resolve(JSON.stringify({ address: 'a1b2c3d4e5', files }));
+        } else if (cmd.includes('api.sh identity show')) {
+          const m = cmd.match(/identity show\s+"([^"]+)"/);
+          resolve(KsuApiMock.encode(`mock content of ${m ? m[1] : ''}\ndeadbeef01:0:mockidentitymockidentitymock`));
+        } else if (cmd.includes('api.sh identity import')) {
+          resolve("done");
         } else if (cmd.includes('api.sh planet list')) {
           const usingCustom = KsuApiMock.mockPlanetActive !== KsuApiMock.mockPlanetDefault;
           const planets = Array.from(KsuApiMock.mockPlanets.entries()).map(([name, content]) => ({

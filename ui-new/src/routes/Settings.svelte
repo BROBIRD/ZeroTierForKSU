@@ -9,6 +9,7 @@
     Globe,
     HardDrive,
     Bug,
+    Fingerprint,
   } from "lucide-svelte";
   import Button from "@/lib/components/ui/button/Button.svelte";
   import Switch from "@/lib/components/ui/switch/Switch.svelte";
@@ -447,6 +448,24 @@
             >{$t("planets.inUse")}</span
           >
         {/if}
+      </div>
+    </button>
+    <button
+      class="w-full rounded-xl border bg-card text-card-foreground shadow-sm divide-y text-left hover:bg-muted/50 transition-colors"
+      on:click={() => push("/identity")}
+    >
+      <div class="p-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="bg-primary/10 p-2 rounded-full text-primary">
+            <Fingerprint class="h-5 w-5" />
+          </div>
+          <div>
+            <div class="font-medium">{$t("identity.manage")}</div>
+            <div class="text-xs text-muted-foreground">
+              {$t("identity.manageDesc")}
+            </div>
+          </div>
+        </div>
       </div>
     </button>
   </div>

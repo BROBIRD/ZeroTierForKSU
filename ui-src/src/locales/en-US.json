@@ -160,5 +160,26 @@
     "deleteMessage": "Delete planet \"{name}\"? This action cannot be undone.",
     "deleteSuccess": "Deleted",
     "deleteFailed": "Delete failed"
+  },
+  "identity": {
+    "manage": "Node Identity Backup",
+    "statusTitle": "Current Node ID",
+    "statusDesc": "Back up identity files to skip re-authentication after reinstall",
+    "hintTitle": "How it works",
+    "hint": "identity.secret determines the 10-character node address. Export it before reinstalling or moving to another device, then import it from Settings: joined networks stay authorized, no per-network re-authentication needed. The service restarts automatically after an import; a timestamped backup of the previous file is kept.",
+    "noFiles": "No identity files found",
+    "notFound": "Not created yet",
+    "view": "View",
+    "importButton": "Import",
+    "importTitle": "Import {name}",
+    "importDesc": "Paste the content of the identity file below.",
+    "contentPlaceholder": "Paste the content of the identity file here",
+    "contentRequired": "File content is required",
+    "warnTitle": "Overwrite Node Identity",
+    "warnMessage": "Importing a new identity.secret changes this device's node address and replaces the current identity. A backup of the current file is kept. Continue?",
+    "imported": "Imported (service restarted)",
+    "loadFailed": "Failed to load identity files",
+    "showFailed": "Failed to read identity file",
+    "importFailed": "Import failed"
   }
 }

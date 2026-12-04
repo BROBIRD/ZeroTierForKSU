@@ -6,6 +6,7 @@ const routes = [
   { path: '/setting', component: () => import('../Setting.vue') },
   { path: '/peers', component: () => import('../Peers.vue') },
   { path: '/planet', component: () => import('../Planet.vue') },
+  { path: '/identity', component: () => import('../Identity.vue') },
   {
     path: '/center', component: () => import('../Center.vue')
     , children: [

@@ -217,6 +217,44 @@
       "deleteFailed": "删除 Planet 失败: {error}"
     }
   },
+  "identity": {
+    "sectionTitle": "节点身份",
+    "manage": "节点身份备份",
+    "manageDesc": "导出/导入身份文件,重装后无需在各网络重新授权认证",
+    "title": "节点身份",
+    "view": "查看",
+    "notFound": "文件尚未生成",
+    "badge": {
+      "identity": "节点身份(地址 + 网络授权)",
+      "authtoken": "本地 API 令牌",
+      "public": "节点身份公钥部分"
+    },
+    "status": {
+      "title": "节点身份",
+      "desc": "备份这些文件即可在重装或迁移后恢复节点,无需重新授权",
+      "nodeId": "当前节点地址",
+      "hint": "identity.secret 决定 10 位节点地址。重装模块或迁移设备前先导出,之后在此导入:已加入的网络保持授权状态,无需逐个重新认证。导入后服务会自动重启。"
+    },
+    "import": {
+      "button": "导入",
+      "title": "导入 {name}",
+      "desc": "在下方粘贴身份文件的内容。当前文件会自动保留带时间戳的备份。",
+      "content": "文件内容",
+      "contentPlaceholder": "在此粘贴身份文件的内容",
+      "warnTitle": "覆盖节点身份",
+      "warnMessage": "导入新的 identity.secret 将改变本设备的节点地址并替换当前身份。当前文件会保留备份。确定继续吗?",
+      "confirm": "导入"
+    },
+    "toasts": {
+      "loadFailed": "加载身份文件失败: {error}",
+      "showFailed": "读取身份文件失败: {error}",
+      "contentRequired": "请填写文件内容",
+      "imported": "已导入 {name}(服务已重启)",
+      "importFailed": "导入失败: {error}",
+      "copied": "{name} 已复制到剪贴板",
+      "copyFailed": "复制到剪贴板失败"
+    }
+  },
   "peers": {
     "title": "网络节点",
     "loading": "加载节点中...",

@@ -152,7 +152,7 @@ jobs:
     uses: ./.github/workflows/build-gcc.yml
     with:
       zt_version: ${{ needs.prepare.outputs.version }}
-      sso: ${{ inputs.sso != false }}
+      sso: ${{ inputs.sso == true || github.event_name == 'schedule' }}
 
   ndk:
     name: Build NDK binaries
@@ -161,7 +161,7 @@ jobs:
     uses: ./.github/workflows/build-ndk.yml
     with:
       zt_version: ${{ needs.prepare.outputs.version }}
-      sso: ${{ inputs.sso != false }}
+      sso: ${{ inputs.sso == true || github.event_name == 'schedule' }}
 
   package:
     name: Package & release
@@ -172,7 +172,7 @@ jobs:
       zt_version: ${{ needs.prepare.outputs.version }}
       module_version: ${{ needs.prepare.outputs.module_version }}
       ui_path: ${{ inputs.ui_path || 'ui-new' }}
-      sso: ${{ inputs.sso != false }}
+      sso: ${{ inputs.sso == true || github.event_name == 'schedule' }}
       release: true
       release_tag: ${{ needs.prepare.outputs.module_version }}
       release_name: ZeroTierForKSU-${{ needs.prepare.outputs.module_version }}

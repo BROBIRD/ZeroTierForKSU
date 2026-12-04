@@ -219,6 +219,26 @@ export class KsuApi {
     await this.exec(`sh /data/adb/modules/ZeroTierForKSU/api.sh dns update "${dns.trim()}"`);
   }
 
+  // ======================== base64 transport helpers ========================
+
+  private static b64Encode(content: string): string {
+    return btoa(
+      encodeURIComponent(content).replace(/%([0-9A-F]{2})/g, (_, p1: string) => {
+        return String.fromCharCode(parseInt(p1, 16));
+      }),
+    );
+  }
+
+  private static b64Decode(b64: string): string {
+    return decodeURIComponent(
+      Array.prototype.map
+        .call(atob(b64.replace(/\s+/g, "")), (c: string) => {
+          return "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2);
+        })
+        .join(""),
+    );
+  }
+
   // ======================== third-party planet ========================
 
   static async planetList(): Promise<PlanetListInfo> {
@@ -254,14 +274,7 @@ export class KsuApi {
     if (!res) return "";
     try {
       // The shell returns base64 so multi-line planet files survive transport
-      const b64 = res.replace(/\s+/g, "");
-      return decodeURIComponent(
-        Array.prototype.map
-          .call(atob(b64), (c: string) => {
-            return "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2);
-          })
-          .join(""),
-      );
+      return this.b64Decode(res);
     } catch (e) {
       console.error("Failed to decode planet content", e);
       return "";
@@ -269,24 +282,14 @@ export class KsuApi {
   }
 
   static async planetAdd(name: string, content: string): Promise<void> {
-    const b64 = btoa(
-      encodeURIComponent(content).replace(/%([0-9A-F]{2})/g, (_, p1: string) => {
-        return String.fromCharCode(parseInt(p1, 16));
-      }),
-    );
     await this.exec(
-      `sh /data/adb/modules/ZeroTierForKSU/api.sh planet add "${name}" '${b64}'`,
+      `sh /data/adb/modules/ZeroTierForKSU/api.sh planet add "${name}" '${this.b64Encode(content)}'`,
     );
   }
 
   static async planetEdit(name: string, content: string): Promise<void> {
-    const b64 = btoa(
-      encodeURIComponent(content).replace(/%([0-9A-F]{2})/g, (_, p1: string) => {
-        return String.fromCharCode(parseInt(p1, 16));
-      }),
-    );
     await this.exec(
-      `sh /data/adb/modules/ZeroTierForKSU/api.sh planet edit "${name}" '${b64}'`,
+      `sh /data/adb/modules/ZeroTierForKSU/api.sh planet edit "${name}" '${this.b64Encode(content)}'`,
     );
   }
 
@@ -310,6 +313,44 @@ export class KsuApi {
 
   static async planetRestore(): Promise<void> {
     await this.exec(`sh /data/adb/modules/ZeroTierForKSU/api.sh planet restore`);
+  }
+
+  // ======================== node identity (import/export) ========================
+
+  static async identityList(): Promise<IdentityListInfo> {
+    const res = await this.exec(
+      `sh /data/adb/modules/ZeroTierForKSU/api.sh identity list`,
+    );
+    const info: IdentityListInfo = { address: "", files: [] };
+    if (!res) return info;
+    try {
+      const parsed = JSON.parse(res);
+      info.address = parsed.address || "";
+      info.files = Array.isArray(parsed.files) ? parsed.files : [];
+      return info;
+    } catch (e) {
+      console.error("Failed to parse identity list", e);
+      return info;
+    }
+  }
+
+  static async identityShow(name: string): Promise<string> {
+    const res = await this.exec(
+      `sh /data/adb/modules/ZeroTierForKSU/api.sh identity show "${name}"`,
+    );
+    if (!res) return "";
+    try {
+      return this.b64Decode(res);
+    } catch (e) {
+      console.error("Failed to decode identity content", e);
+      return "";
+    }
+  }
+
+  static async identityImport(name: string, content: string): Promise<void> {
+    await this.exec(
+      `sh /data/adb/modules/ZeroTierForKSU/api.sh identity import "${name}" '${this.b64Encode(content)}'`,
+    );
   }
 
   static async openUrl(url: string): Promise<void> {

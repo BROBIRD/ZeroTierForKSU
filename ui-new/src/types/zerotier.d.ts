@@ -34,6 +34,18 @@ export interface PlanetListInfo {
   worldTimestamp: string;
 }
 
+export interface IdentityFile {
+  name: string;
+  exists: boolean;
+  size: number;
+  mtime: number;
+}
+
+export interface IdentityListInfo {
+  address: string;
+  files: IdentityFile[];
+}
+
 export interface LocalNetwork {
   id: string;
   name: string;

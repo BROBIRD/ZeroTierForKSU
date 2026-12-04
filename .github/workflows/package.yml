@@ -93,8 +93,18 @@ jobs:
           SSO_BUILD: ${{ inputs.sso }}
           UPDATE_BRANCH: ${{ inputs.update_branch }}
           DEV_SUFFIX: ${{ inputs.dev && '_dev' || '' }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -e
+          # defensive: resolve the ZeroTier version if the caller passed an empty one
+          if [ -z "$ZT_VERSION" ] || [ "$ZT_VERSION" = "null" ]; then
+            ZT_VERSION=$(gh api repos/zerotier/ZeroTierOne/releases/latest --jq .tag_name)
+            echo "::notice::ZT_VERSION was empty, resolved to ${ZT_VERSION}"
+          fi
+          if [ -z "$MODULE_VERSION" ]; then
+            echo "::error::MODULE_VERSION is required"
+            exit 1
+          fi
           VARIANTS="GCC:arm64 GCC:arm NDK:arm64 NDK:arm"
           if [ "$SSO_BUILD" = "true" ]; then
             VARIANTS="$VARIANTS GCC:arm64-sso NDK:arm64-sso"

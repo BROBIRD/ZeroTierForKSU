@@ -1,6 +1,6 @@
 id=ZeroTierForKSU
 name=ZeroTier For KernelSU
-version=1.16.2(10265)
-versionCode=10265
+version=1.16.2(18001)
+versionCode=18001
 author=BROBIRD
 description=ZeroTier(1.16.2) with UI interface (GCC/NDK builds)

@@ -43,7 +43,7 @@ jobs:
           - arch: arm64-sso
             cc: aarch64-linux-gnu-gcc
             cxx: aarch64-linux-gnu-g++
-            makefile: make-linux.mk.aarch64
+            makefile: make-linux.mk.aarch64.sso
             sso: true
             packages: "gcc-aarch64-linux-gnu g++-aarch64-linux-gnu"
           - arch: arm
@@ -88,21 +88,16 @@ jobs:
         if: matrix.sso == false || inputs.sso == true
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -qqy ${{ matrix.packages }} pipx
-          pipx install toml || pip3 install toml
+          sudo apt-get install -qqy ${{ matrix.packages }}
 
-      - name: Prepare SSO build (rust + multiarch openssl)
+      - name: Prepare SSO build (rust + vendored openssl)
         if: (matrix.sso == false || inputs.sso == true) && matrix.sso
         run: |
+          # openssl-sys is patched to the "vendored" feature (build/patch.py), so cargo
+          # cross-compiles its own static libssl/libcrypto via the cc crate -- no
+          # multiarch libssl-dev needed, which breaks whenever the runner image and
+          # the added arm64 apt sources drift apart in versions.
           rustup target add aarch64-unknown-linux-gnu
-          # multiarch libssl-dev provides static libssl.a/libcrypto.a for aarch64,
-          # required by the -lssl -lcrypto in the zeroidc link line
-          sudo dpkg --add-architecture arm64
-          sudo mv /etc/apt/sources.list.d/ubuntu.sources /root/ubuntu.sources.bak
-          sudo rm -rf /var/lib/apt/lists/*
-          sudo mv build/sources.list /etc/apt/sources.list
-          sudo apt-get update -qqy
-          sudo apt-get install -qqy libssl-dev:arm64
 
       - name: Patch ZeroTier for cross-compile
         if: matrix.sso == false || inputs.sso == true
@@ -111,6 +106,10 @@ jobs:
 
       - name: Build zerotier-one
         if: matrix.sso == false || inputs.sso == true
+        env:
+          # vendored openssl (openssl-src) cross-compiles via the cc crate
+          CC_aarch64_unknown_linux_gnu: aarch64-linux-gnu-gcc
+          AR_aarch64_unknown_linux_gnu: aarch64-linux-gnu-ar
         run: |
           export PATH="$HOME/.cargo/bin:$PATH"
           cd ZeroTierOne

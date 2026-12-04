@@ -106,6 +106,9 @@ jobs:
           ANDROID_NDK_ROOT: ${{ github.workspace }}/android-ndk-${{ env.ndk }}
           ANDROID_NDK_HOME: ${{ github.workspace }}/android-ndk-${{ env.ndk }}
           ANDROID_API: ${{ env.api_version }}
+          # vendored openssl (openssl-src) cross-compiles via the cc crate
+          CC_aarch64_linux_android: aarch64-linux-android${{ env.api_version }}-clang
+          AR_aarch64_linux_android: llvm-ar
         run: |
           export PATH="$HOME/.cargo/bin:$PATH"
           NDKBIN="$PWD/android-ndk-$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin"

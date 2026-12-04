@@ -4,8 +4,11 @@ Ported from the zerotier-magisk project (eventlOwOp/zerotier-magisk, BROBIRD for
 adapted for ZeroTierForKSU:
   - the zerotier-one home path is /data/adb/zerotier (not /data/adb/zerotier/home)
   - TOML files are edited textually so no `toml` pip package is required
+  - SSO builds rely on the vendored openssl-sys feature: cargo cross-compiles its own
+    static libssl/libcrypto, so no multiarch libssl-dev apt packages are needed
 
-Run from the repository root AFTER cloning ZeroTierOne/ (creates make-linux.mk.{aarch64,arm,ndk.sso,arm.ndk}).
+Run from the repository root AFTER cloning ZeroTierOne/ (creates
+make-linux.mk.{aarch64,aarch64.sso,arm,ndk.sso,arm.ndk}).
 """
 
 import os
@@ -14,16 +17,15 @@ import os
 android_api = os.environ.get('ANDROID_API_VERSION', '28')
 
 
-def edit_toml(path, replacements, sections):
-    """Textual TOML editor:
-      - replacements: {key: replacement_line} for keys that already exist in the file
-      - sections: {header: [lines]} -- lines are inserted right below the existing
-        section header, or the whole section is appended when the header is missing.
+def edit_toml(path, sections):
+    """Textual TOML editor: {header: [lines]} -- lines are inserted right below the
+    existing section header, or the whole section is appended when the header is
+    missing. Idempotent: lines already present in the file are not inserted again.
     Keeps upstream formatting/comments intact."""
     with open(path, 'r', encoding='utf-8') as f:
-        lines = f.read().splitlines()
+        content = f.read()
+    lines = content.splitlines()
 
-    pending = dict(replacements)
     out = []
     seen_sections = set()
     for line in lines:
@@ -32,16 +34,12 @@ def edit_toml(path, replacements, sections):
             seen_sections.add(stripped)
             out.append(line)
             if stripped in sections:
-                out.extend(sections[stripped])
+                for new_line in sections[stripped]:
+                    # idempotency: skip lines the file already contains
+                    if new_line not in lines:
+                        out.append(new_line)
             continue
-        replaced = False
-        for key, repl in pending.items():
-            if stripped == key or stripped.startswith(key + ' ') or stripped.startswith(key + '='):
-                out.append(repl)
-                replaced = True
-                break
-        if not replaced:
-            out.append(line)
+        out.append(line)
 
     for header, body in sections.items():
         if header not in seen_sections:
@@ -60,10 +58,6 @@ def edit_toml(path, replacements, sections):
 cargo_toml_path = "ZeroTierOne/rustybits/zeroidc/Cargo.toml"
 edit_toml(
     cargo_toml_path,
-    replacements={
-        'openssl-sys': ('openssl-sys',
-                        'openssl-sys = {version = ">=0.9", features = ["vendored"]}'),
-    },
     sections={
         '[dependencies]': ['openssl-sys = {version = ">=0.9", features = ["vendored"]}'],
     },
@@ -80,7 +74,6 @@ edit_toml(
 config_toml_path = "ZeroTierOne/rustybits/zeroidc/.cargo/config.toml"
 edit_toml(
     config_toml_path,
-    replacements={},
     sections={
         '[target.aarch64-unknown-linux-gnu]': ['linker = "aarch64-linux-gnu-gcc"'],
         '[target.aarch64-linux-android]': ['linker = "aarch64-linux-android%s-clang"' % android_api],
@@ -150,6 +143,12 @@ with open(make_linux_path, 'r') as file:
     ).replace(
         'rustybits/target/release/libzeroidc.a', 'rustybits/target/aarch64-unknown-linux-gnu/release/libzeroidc.a'
     )
+    # .aarch64.sso: same target paths, but drops -lssl -lcrypto. openssl-sys is built
+    # with the vendored feature (see Cargo.toml patch above), so libssl.a/libcrypto.a
+    # are already bundled inside libzeroidc.a -- no multiarch libssl-dev:arm64 needed.
+    patch_aarch64_sso = patch_aarch64.replace(
+        'libzeroidc.a -ldl -lssl -lcrypto', 'libzeroidc.a -ldl'
+    )
     patch_arm = data.replace(
         "$(shell $(CC) -dumpmachine | cut -d '-' -f 1)", 'armhf'
     ).replace(
@@ -184,6 +183,8 @@ with open(make_linux_path, 'r') as file:
 
 with open(make_linux_path + '.aarch64', 'w') as file:
     file.write(patch_aarch64)
+with open(make_linux_path + '.aarch64.sso', 'w') as file:
+    file.write(patch_aarch64_sso)
 with open(make_linux_path + '.arm', 'w') as file:
     file.write(patch_arm)
 with open(make_linux_path + '.ndk.sso', 'w') as file:
